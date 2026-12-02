@@ -16,7 +16,7 @@ DB_PATH = Path(os.environ.get("CITYFIX_DB", ROOT / "cityfix.sqlite3"))
 UPLOADS = Path(os.environ.get("CITYFIX_UPLOADS", ROOT / "uploads"))
 UPLOADS.mkdir(parents=True, exist_ok=True)
 CATEGORIES = {"Road", "Lighting", "Waste", "Sidewalk", "Other"}
-STATUSES = {"New", "In Progress", "Resolved"}
+STATUSES = {"New", "Under Review", "In Progress", "Resolved"}
 MAX_IMAGE = 5 * 1024 * 1024
 
 ADMIN_PASSWORD = os.environ.get("CITYFIX_ADMIN_PASSWORD", "admin123")  
