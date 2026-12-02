@@ -169,3 +169,12 @@ def update_status(issue_id: int, payload: StatusUpdate):
         if cur.rowcount == 0:
             raise HTTPException(404, "Issue not found")
         return as_issue(c.execute("SELECT * FROM issues WHERE id=?", (issue_id,)).fetchone())
+
+
+@app.delete("/api/issues/{issue_id}", dependencies=[Depends(require_admin)])
+def delete_issue(issue_id: int):
+    with connect() as c:
+        cur = c.execute("DELETE FROM issues WHERE id=?", (issue_id,))
+        if cur.rowcount == 0:
+            raise HTTPException(404, "Issue not found")
+    return {"ok": True}
