@@ -1,17 +1,16 @@
 """CityFix educational API. All statuses are simulated, not municipal updates."""
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+import json
 import os
+import secrets
 import sqlite3
 import uuid
-import secrets
-import json
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("CITYFIX_DB", ROOT / "cityfix.sqlite3"))
@@ -21,7 +20,7 @@ CATEGORIES = {"Road", "Lighting", "Waste", "Sidewalk", "Other"}
 STATUSES = {"New", "Under Review", "In Progress", "Resolved"}
 MAX_IMAGE = 5 * 1024 * 1024
 
-ADMIN_PASSWORD = os.environ.get("CITYFIX_ADMIN_PASSWORD", "admin123")  
+ADMIN_PASSWORD = os.environ.get("CITYFIX_ADMIN_PASSWORD", "admin123")
 admin_tokens: set[str] = set()
 
 
@@ -31,7 +30,6 @@ def require_admin(authorization: str | None = Header(default=None)):
         raise HTTPException(401, "Admin login required")
     return token
 
-from contextlib import asynccontextmanager, contextmanager  
 
 @contextmanager
 def connect():
@@ -59,15 +57,23 @@ def init_db():
             longitude REAL NOT NULL,
             status TEXT NOT NULL DEFAULT 'New',
             image_url TEXT,
+            shape TEXT,
             created_at TEXT NOT NULL
         )""")
+        # Migration for databases created before the shape column existed
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(issues)")]
+        if "shape" not in cols:
+            c.execute("ALTER TABLE issues ADD COLUMN shape TEXT")
         if c.execute("SELECT COUNT(*) FROM issues").fetchone()[0] == 0:
+            now = datetime.now(timezone.utc).isoformat()
             c.executemany("""INSERT INTO issues
-              (title,description,category,latitude,longitude,status,image_url,created_at)
-              VALUES (?,?,?,?,?,?,?,?)""", [
-                ("Broken streetlight", "A streetlight has stopped working near the crossing.", "Lighting", 43.2382, 76.9451, "New", None, datetime.now(timezone.utc).isoformat()),
-                ("Pothole on road", "Uneven road surface near the junction.", "Road", 43.2510, 76.9280, "In Progress", None, datetime.now(timezone.utc).isoformat()),
-                ("Overflowing bin", "Waste collection is needed here.", "Waste", 43.2450, 76.9560, "Resolved", None, datetime.now(timezone.utc).isoformat()),
+              (title,description,category,latitude,longitude,status,image_url,shape,created_at)
+              VALUES (?,?,?,?,?,?,?,?,?)""", [
+                ("Broken streetlight", "A streetlight has stopped working near the crossing.", "Lighting", 43.2382, 76.9451, "New", None, None, now),
+                ("Pothole on road", "Uneven road surface near the junction.", "Road", 43.2510, 76.9280, "In Progress", None,
+                 json.dumps({"type": "line", "points": [[43.2510, 76.9280], [43.2512, 76.9300], [43.2515, 76.9325]]}), now),
+                ("Overflowing bin", "Waste collection is needed here.", "Waste", 43.2450, 76.9560, "Resolved", None,
+                 json.dumps({"type": "circle", "radius": 60}), now),
             ])
 
 
@@ -77,8 +83,13 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="CityFix API", version="0.1", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["GET", "POST", "PATCH","DELETE"], allow_headers=["*"])
+app = FastAPI(title="CityFix API", version="0.2", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["*"],
+)
 app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
 
 
@@ -111,10 +122,37 @@ def logout(token: str = Depends(require_admin)):
 
 
 def as_issue(row):
-    return dict(row)
+    d = dict(row)
+    d["shape"] = json.loads(d["shape"]) if d.get("shape") else None
+    return d
 
-def as_issue(row):
-    return dict(row)
+
+def parse_shape(raw: str | None):
+    """Validate the shape JSON sent by the client. None means a plain point."""
+    if not raw:
+        return None
+    try:
+        s = json.loads(raw)
+        t = s.get("type")
+        if t == "circle":
+            r = float(s["radius"])
+            if not 5 <= r <= 3000:
+                raise ValueError
+            return {"type": "circle", "radius": r}
+        if t == "line":
+            pts = s["points"]
+            if not isinstance(pts, list) or not 2 <= len(pts) <= 200:
+                raise ValueError
+            clean = []
+            for p in pts:
+                lat, lng = float(p[0]), float(p[1])
+                if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+                    raise ValueError
+                clean.append([lat, lng])
+            return {"type": "line", "points": clean}
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+        pass
+    raise HTTPException(400, "Invalid shape")
 
 
 @app.get("/api/health")
@@ -136,11 +174,14 @@ async def create_issue(
     latitude: float = Form(...),
     longitude: float = Form(...),
     image: UploadFile | None = File(None),
+    shape: str | None = Form(None),
 ):
     if category not in CATEGORIES:
         raise HTTPException(400, "Invalid category")
     if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
         raise HTTPException(400, "Invalid coordinates")
+    shape_data = parse_shape(shape)
+
     image_url = None
     if image and image.filename:
         ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}.get(image.content_type)
@@ -150,15 +191,28 @@ async def create_issue(
         if len(data) > MAX_IMAGE:
             raise HTTPException(413, "Maximum image size is 5 MB")
         # Check file signatures; content type supplied by browser is not sufficient.
-        fmt = ("jpeg" if data.startswith(bytes.fromhex("ffd8ff")) else "png" if data.startswith(bytes.fromhex("89504e470d0a1a0a")) else "webp" if len(data) > 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP" else None)
+        fmt = (
+            "jpeg" if data.startswith(bytes.fromhex("ffd8ff"))
+            else "png" if data.startswith(bytes.fromhex("89504e470d0a1a0a"))
+            else "webp" if len(data) > 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+            else None
+        )
         if fmt not in ("jpeg", "png", "webp") or (fmt == "jpeg" and ext != ".jpg") or (fmt == "png" and ext != ".png") or (fmt == "webp" and ext != ".webp"):
             raise HTTPException(400, "Invalid image file")
         fname = f"{uuid.uuid4().hex}{ext}"
         (UPLOADS / fname).write_bytes(data)
         image_url = f"/uploads/{fname}"
+
     with connect() as c:
-        cur = c.execute("""INSERT INTO issues(title,description,category,latitude,longitude,status,image_url,created_at)
-              VALUES(?,?,?,?,?,?,?,?)""", (title.strip(), description.strip(), category, latitude, longitude, "New", image_url, datetime.now(timezone.utc).isoformat()))
+        cur = c.execute(
+            """INSERT INTO issues(title,description,category,latitude,longitude,status,image_url,shape,created_at)
+               VALUES(?,?,?,?,?,?,?,?,?)""",
+            (
+                title.strip(), description.strip(), category, latitude, longitude, "New", image_url,
+                json.dumps(shape_data) if shape_data else None,
+                datetime.now(timezone.utc).isoformat(),
+            ),
+        )
         return as_issue(c.execute("SELECT * FROM issues WHERE id=?", (cur.lastrowid,)).fetchone())
 
 
