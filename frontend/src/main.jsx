@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap, Circle, Polyline, CircleMarker} from 'react-leaflet';
-import {Icon, divIcon, circle as lCircle} from 'leaflet';
+import {Icon, divIcon, latLng} from 'leaflet';
 import {MapPin, Plus, AlertTriangle, CheckCircle2, Clock3, Camera, Search, LayoutDashboard, List, X, ArrowRight, RefreshCw, LogOut, Lock, Trash2} from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
@@ -19,7 +19,7 @@ function PickLocation({onPick}) { useMapEvents({click(e){onPick([e.latlng.lat,e.
 
 function FitCircle({center,radius}){
  const map=useMap();
- useEffect(()=>{map.fitBounds(lCircle(center,{radius}).getBounds(),{animate:false})},[radius]);
+ useEffect(()=>{map.fitBounds(latLng(center).toBounds(radius*2),{animate:false})},[radius]);
  return null;
 }
 const fmtRadius=r=>r>=1000?`${(r/1000).toFixed(1)} km`:`${r} m`;
