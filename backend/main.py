@@ -6,10 +6,12 @@ import os
 import sqlite3
 import uuid
 import secrets
+import json
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("CITYFIX_DB", ROOT / "cityfix.sqlite3"))
