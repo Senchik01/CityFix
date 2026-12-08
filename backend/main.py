@@ -1,80 +1,23 @@
-"""CityFix educational API. All statuses are simulated, not municipal updates."""
-from contextlib import asynccontextmanager, contextmanager
+"""CityFix API composition root. All statuses are simulated, not municipal updates."""
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from pathlib import Path
 import json
 import os
 import secrets
-import sqlite3
-import uuid
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from cityfix.community import router as community_router
+from cityfix.database import UPLOADS, connect, init_db
+from cityfix.domain import as_issue, issue_payloads, linked_issue_ids, nearby_groups, valid_voter_id
+from cityfix.schemas import ConfirmationIn, LoginIn, StatusUpdate
+from cityfix.security import admin_tokens, require_admin
+from cityfix.uploads import parse_shape, save_image
 
-ROOT = Path(__file__).resolve().parent
-DB_PATH = Path(os.environ.get("CITYFIX_DB", ROOT / "cityfix.sqlite3"))
-UPLOADS = Path(os.environ.get("CITYFIX_UPLOADS", ROOT / "uploads"))
-UPLOADS.mkdir(parents=True, exist_ok=True)
 CATEGORIES = {"Road", "Lighting", "Waste", "Sidewalk", "Other"}
 STATUSES = {"New", "Under Review", "In Progress", "Resolved"}
-MAX_IMAGE = 5 * 1024 * 1024
 
-ADMIN_PASSWORD = os.environ.get("CITYFIX_ADMIN_PASSWORD", "admin123")
-admin_tokens: set[str] = set()
-
-
-def require_admin(authorization: str | None = Header(default=None)):
-    token = (authorization or "").removeprefix("Bearer ").strip()
-    if token not in admin_tokens:
-        raise HTTPException(401, "Admin login required")
-    return token
-
-
-@contextmanager
-def connect():
-    c = sqlite3.connect(DB_PATH)
-    c.row_factory = sqlite3.Row
-    try:
-        yield c
-        c.commit()
-    except Exception:
-        c.rollback()
-        raise
-    finally:
-        c.close()
-
-
-def init_db():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with connect() as c:
-        c.execute("""CREATE TABLE IF NOT EXISTS issues (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            description TEXT NOT NULL,
-            category TEXT NOT NULL,
-            latitude REAL NOT NULL,
-            longitude REAL NOT NULL,
-            status TEXT NOT NULL DEFAULT 'New',
-            image_url TEXT,
-            shape TEXT,
-            created_at TEXT NOT NULL
-        )""")
-        # Migration for databases created before the shape column existed
-        cols = [r["name"] for r in c.execute("PRAGMA table_info(issues)")]
-        if "shape" not in cols:
-            c.execute("ALTER TABLE issues ADD COLUMN shape TEXT")
-        if c.execute("SELECT COUNT(*) FROM issues").fetchone()[0] == 0:
-            now = datetime.now(timezone.utc).isoformat()
-            c.executemany("""INSERT INTO issues
-              (title,description,category,latitude,longitude,status,image_url,shape,created_at)
-              VALUES (?,?,?,?,?,?,?,?,?)""", [
-                ("Broken streetlight", "A streetlight has stopped working near the crossing.", "Lighting", 43.2382, 76.9451, "New", None, None, now),
-                ("Pothole on road", "Uneven road surface near the junction.", "Road", 43.2510, 76.9280, "In Progress", None,
-                 json.dumps({"type": "line", "points": [[43.2510, 76.9280], [43.2512, 76.9300], [43.2515, 76.9325]]}), now),
-                ("Overflowing bin", "Waste collection is needed here.", "Waste", 43.2450, 76.9560, "Resolved", None,
-                 json.dumps({"type": "circle", "radius": 60}), now),
-            ])
+ADMIN_PASSWORD = os.environ.get("CITYFIX_ADMIN_PASSWORD")
 
 
 @asynccontextmanager
@@ -87,22 +30,17 @@ app = FastAPI(title="CityFix API", version="0.2", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
-
-
-class StatusUpdate(BaseModel):
-    status: str
-
-
-class LoginIn(BaseModel):
-    password: str
+app.include_router(community_router)
 
 
 @app.post("/api/auth/login")
 def login(data: LoginIn):
+    if not ADMIN_PASSWORD:
+        raise HTTPException(503, "Admin login is not configured")
     if not secrets.compare_digest(data.password.encode(), ADMIN_PASSWORD.encode()):
         raise HTTPException(401, "Wrong password")
     token = secrets.token_urlsafe(32)
@@ -121,49 +59,83 @@ def logout(token: str = Depends(require_admin)):
     return {"ok": True}
 
 
-def as_issue(row):
-    d = dict(row)
-    d["shape"] = json.loads(d["shape"]) if d.get("shape") else None
-    return d
-
-
-def parse_shape(raw: str | None):
-    """Validate the shape JSON sent by the client. None means a plain point."""
-    if not raw:
-        return None
-    try:
-        s = json.loads(raw)
-        t = s.get("type")
-        if t == "circle":
-            r = float(s["radius"])
-            if not 5 <= r <= 3000:
-                raise ValueError
-            return {"type": "circle", "radius": r}
-        if t == "line":
-            pts = s["points"]
-            if not isinstance(pts, list) or not 2 <= len(pts) <= 200:
-                raise ValueError
-            clean = []
-            for p in pts:
-                lat, lng = float(p[0]), float(p[1])
-                if not (-90 <= lat <= 90 and -180 <= lng <= 180):
-                    raise ValueError
-                clean.append([lat, lng])
-            return {"type": "line", "points": clean}
-    except (ValueError, KeyError, TypeError, IndexError, AttributeError):
-        pass
-    raise HTTPException(400, "Invalid shape")
-
-
 @app.get("/api/health")
 def health():
     return {"ok": True}
 
 
 @app.get("/api/issues")
-def list_issues():
+def list_issues(voter_id: str | None = Query(default=None, min_length=16, max_length=80)):
+    if voter_id and not valid_voter_id(voter_id):
+        raise HTTPException(422, "Invalid voter ID")
+    return issue_payloads(voter_id)
+
+
+@app.get("/api/hotspots")
+def hotspots():
+    open_confirmed = [issue for issue in issue_payloads() if issue["status"] != "Resolved" and issue["seen_count"]]
+    result = []
+    for group in nearby_groups(open_confirmed, 300):
+        result.append({
+            "latitude": sum(issue["latitude"] for issue in group) / len(group),
+            "longitude": sum(issue["longitude"] for issue in group) / len(group),
+            "issue_ids": [issue["id"] for issue in group],
+            "report_count": len(group),
+            "confirmations": sum(issue["seen_count"] for issue in group),
+        })
+    return sorted(result, key=lambda group: (group["confirmations"], group["report_count"]), reverse=True)
+
+
+@app.get("/api/admin/review-queue", dependencies=[Depends(require_admin)])
+def review_queue():
+    queue = [issue for issue in issue_payloads() if issue["status"] != "Resolved"]
+    return sorted(queue, key=lambda issue: (issue["priority_score"], issue["open_days"], -issue["id"]), reverse=True)
+
+
+@app.get("/api/issues/{issue_id}/history")
+def issue_history(issue_id: int):
     with connect() as c:
-        return [as_issue(r) for r in c.execute("SELECT * FROM issues ORDER BY id DESC")]
+        exists = c.execute("SELECT 1 FROM issues WHERE id=?", (issue_id,)).fetchone()
+        if not exists:
+            raise HTTPException(404, "Issue not found")
+        rows = c.execute(
+            "SELECT status, changed_at, photo_url FROM status_history WHERE issue_id=? ORDER BY id",
+            (issue_id,),
+        )
+        return [dict(row) for row in rows]
+
+
+@app.put("/api/issues/{issue_id}/confirmations/{kind}")
+def add_confirmation(issue_id: int, kind: str, data: ConfirmationIn):
+    if kind not in {"seen", "fixed"}:
+        raise HTTPException(400, "Confirmation must be seen or fixed")
+    if not valid_voter_id(data.voter_id):
+        raise HTTPException(422, "Invalid voter ID")
+    with connect() as c:
+        if not c.execute("SELECT 1 FROM issues WHERE id=?", (issue_id,)).fetchone():
+            raise HTTPException(404, "Issue not found")
+        c.execute(
+            "INSERT OR IGNORE INTO confirmations(issue_id, voter_id, kind, created_at) VALUES(?,?,?,?)",
+            (issue_id, data.voter_id, kind, datetime.now(timezone.utc).isoformat()),
+        )
+    return next(issue for issue in issue_payloads(data.voter_id) if issue["id"] == issue_id)
+
+
+@app.delete("/api/issues/{issue_id}/confirmations/{kind}")
+def remove_confirmation(
+    issue_id: int,
+    kind: str,
+    voter_id: str = Query(..., min_length=16, max_length=80),
+):
+    if kind not in {"seen", "fixed"}:
+        raise HTTPException(400, "Confirmation must be seen or fixed")
+    if not valid_voter_id(voter_id):
+        raise HTTPException(422, "Invalid voter ID")
+    with connect() as c:
+        if not c.execute("SELECT 1 FROM issues WHERE id=?", (issue_id,)).fetchone():
+            raise HTTPException(404, "Issue not found")
+        c.execute("DELETE FROM confirmations WHERE issue_id=? AND voter_id=? AND kind=?", (issue_id, voter_id, kind))
+    return next(issue for issue in issue_payloads(voter_id) if issue["id"] == issue_id)
 
 
 @app.post("/api/issues", status_code=201)
@@ -178,30 +150,15 @@ async def create_issue(
 ):
     if category not in CATEGORIES:
         raise HTTPException(400, "Invalid category")
+    if len(title.strip()) < 3 or len(description.strip()) < 5:
+        raise HTTPException(422, "Title or description is too short")
     if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
         raise HTTPException(400, "Invalid coordinates")
     shape_data = parse_shape(shape)
 
     image_url = None
     if image and image.filename:
-        ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}.get(image.content_type)
-        if not ext:
-            raise HTTPException(400, "Only JPEG, PNG or WebP images are allowed")
-        data = await image.read(MAX_IMAGE + 1)
-        if len(data) > MAX_IMAGE:
-            raise HTTPException(413, "Maximum image size is 5 MB")
-        # Check file signatures; content type supplied by browser is not sufficient.
-        fmt = (
-            "jpeg" if data.startswith(bytes.fromhex("ffd8ff"))
-            else "png" if data.startswith(bytes.fromhex("89504e470d0a1a0a"))
-            else "webp" if len(data) > 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
-            else None
-        )
-        if fmt not in ("jpeg", "png", "webp") or (fmt == "jpeg" and ext != ".jpg") or (fmt == "png" and ext != ".png") or (fmt == "webp" and ext != ".webp"):
-            raise HTTPException(400, "Invalid image file")
-        fname = f"{uuid.uuid4().hex}{ext}"
-        (UPLOADS / fname).write_bytes(data)
-        image_url = f"/uploads/{fname}"
+        image_url = await save_image(image)
 
     with connect() as c:
         cur = c.execute(
@@ -213,7 +170,10 @@ async def create_issue(
                 datetime.now(timezone.utc).isoformat(),
             ),
         )
-        return as_issue(c.execute("SELECT * FROM issues WHERE id=?", (cur.lastrowid,)).fetchone())
+        issue_id = cur.lastrowid
+        c.execute("INSERT INTO status_history(issue_id, status, changed_at) VALUES(?,?,?)",
+                  (issue_id, "New", datetime.now(timezone.utc).isoformat()))
+        return as_issue(c.execute("SELECT * FROM issues WHERE id=?", (issue_id,)).fetchone())
 
 
 @app.patch("/api/issues/{issue_id}/status", dependencies=[Depends(require_admin)])
@@ -221,10 +181,33 @@ def update_status(issue_id: int, payload: StatusUpdate):
     if payload.status not in STATUSES:
         raise HTTPException(400, "Invalid status")
     with connect() as c:
-        cur = c.execute("UPDATE issues SET status=? WHERE id=?", (payload.status, issue_id))
-        if cur.rowcount == 0:
+        current = c.execute("SELECT status FROM issues WHERE id=?", (issue_id,)).fetchone()
+        if not current:
             raise HTTPException(404, "Issue not found")
-        return as_issue(c.execute("SELECT * FROM issues WHERE id=?", (issue_id,)).fetchone())
+        linked_ids = [issue_id, *linked_issue_ids(issue_id, c)]
+        changed_at = datetime.now(timezone.utc).isoformat()
+        for linked_id in linked_ids:
+            linked = c.execute("SELECT status FROM issues WHERE id=?", (linked_id,)).fetchone()
+            if linked["status"] != payload.status:
+                c.execute("INSERT INTO status_history(issue_id, status, changed_at) VALUES(?,?,?)",
+                          (linked_id, payload.status, changed_at))
+                c.execute("UPDATE issues SET status=? WHERE id=?", (payload.status, linked_id))
+    return next(issue for issue in issue_payloads() if issue["id"] == issue_id)
+
+
+@app.post("/api/issues/{issue_id}/resolution-photo", dependencies=[Depends(require_admin)])
+async def add_resolution_photo(issue_id: int, image: UploadFile = File(...)):
+    with connect() as c:
+        issue = c.execute("SELECT status FROM issues WHERE id=?", (issue_id,)).fetchone()
+        if not issue:
+            raise HTTPException(404, "Issue not found")
+        if issue["status"] != "Resolved":
+            raise HTTPException(409, "Mark the report resolved before adding a resolution photo")
+        photo_url = await save_image(image)
+        c.execute("""UPDATE status_history SET photo_url=? WHERE id=(
+            SELECT id FROM status_history WHERE issue_id=? AND status='Resolved' ORDER BY id DESC LIMIT 1
+        )""", (photo_url, issue_id))
+    return {"ok": True, "resolution_photo_url": photo_url}
 
 
 @app.delete("/api/issues/{issue_id}", dependencies=[Depends(require_admin)])
