@@ -6,10 +6,13 @@ import re
 
 from .database import connect
 
+URGENT_BONUS = 10
+
 
 def as_issue(row):
     issue = dict(row)
     issue["shape"] = json.loads(issue["shape"]) if issue.get("shape") else None
+    issue["urgent"] = bool(issue.get("urgent"))
     return issue
 
 
@@ -106,7 +109,7 @@ def issue_payloads(voter_id=None):
             created = created.replace(tzinfo=timezone.utc)
         issue["open_days"] = max(0, (now - created).days)
         issue["priority_score"] = (
-            issue["seen_count"] * 2 + min(issue["open_days"], 30)
+            issue["seen_count"] * 2 + min(issue["open_days"], 30) + (URGENT_BONUS if issue["urgent"] else 0)
             if issue["status"] != "Resolved" else 0
         )
         issue["duplicate_group_id"] = None

@@ -5,7 +5,7 @@ import useModalAccessibility from '../hooks/useModalAccessibility.js';
 
 export default function IssueDetails({
   issue, allIssues, history, comments, isAdmin, onClose, onFollow, onConfirmation,
-  onStatus, onDelete, onLink, onUnlink, onAddComment, onDeleteComment, onUploadPhoto,
+  onStatus, onUrgency, onDelete, onLink, onUnlink, onAddComment, onDeleteComment, onUploadPhoto,
 }) {
   const [comment, setComment] = useState('');
   const [duplicateId, setDuplicateId] = useState('');
@@ -79,7 +79,8 @@ export default function IssueDetails({
 
         <div className="priority-note">
           <b>{issue.status === 'Resolved' ? 'Resolved — excluded from queue' : `Priority ${issue.priority_score}`}</b>
-          {issue.status !== 'Resolved' && <> = 2 × sightings + open days (capped at 30).</>}
+          {issue.status !== 'Resolved' && <> = 2 × sightings + open days (capped at 30) + 10 if urgent.</>}
+          {issue.urgent && <span> Flagged urgent {issue.urgency_source === 'admin' ? 'by an admin' : 'automatically from the report text'}.</span>}
           {issue.fixed_count > 0 && <span> {issue.fixed_count} community “seems fixed” confirmation{issue.fixed_count === 1 ? '' : 's'}.</span>}
           {issue.duplicate_count > 1 && <span> {issue.duplicate_count} nearby similar reports are automatically grouped.</span>}
         </div>
@@ -145,6 +146,11 @@ export default function IssueDetails({
             <select id="issue-status" value={issue.status} onChange={event => onStatus(issue, event.target.value)}>
               {statuses.map(status => <option key={status}>{status}</option>)}
             </select>
+          </label>
+          <label className="urgency-toggle" htmlFor="issue-urgent">
+            <input id="issue-urgent" type="checkbox" checked={issue.urgent}
+              onChange={event => onUrgency(issue, event.target.checked)}/>
+            <b>Urgent</b> <span className="muted">(overrides the automatic flag)</span>
           </label>
           {issue.status === 'Resolved' && <div className="field">
             <label htmlFor="resolution-photo"><b>Resolution photo (optional)</b></label>

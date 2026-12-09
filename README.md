@@ -2,7 +2,7 @@
 
 A classroom-only civic reporting prototype for a team of 4. Users can see demo issue pins on a map of Almaty, submit new problems (with optional photos), browse/filter reports, view a category dashboard, and change simulated statuses. **This is not connected to municipal agencies and does not submit official complaints.**
 
-Community members can confirm “I see this too” or “This seems fixed,” follow reports, and post short updates. Admins can link same-category duplicates so status progress is shared, moderate comments, and review an explainable priority queue. The map supports optional geolocation and distance filtering; the dashboard includes weekly category and status trends. All participation signals and statuses are for classroom demonstration only.
+Community members can confirm “I see this too” or “This seems fixed,” follow reports, and post short updates. Admins can link same-category duplicates so status progress is shared, moderate comments, and review an explainable priority queue. The map supports optional geolocation and distance filtering; the dashboard includes weekly category and status trends. While a report is being written, a small text classifier suggests its category and flags likely urgent reports, which are raised in the review queue. All participation signals and statuses are for classroom demonstration only.
 
 ## Tech stack
 
@@ -10,6 +10,7 @@ Community members can confirm “I see this too” or “This seems fixed,” fo
 - Backend: FastAPI + Python + SQLite
 - Maps: OpenStreetMap tile service (requires internet to load map tiles; reports and database can work offline)
 - Photo storage: `backend/uploads/` local directory (up to 5 MB)
+- ML: scikit-learn (TF-IDF character n-grams + logistic regression), trained in memory at startup
 
 ## Project structure
 
@@ -23,7 +24,13 @@ backend/
     schemas.py            request payload validation
     security.py           demo admin-token validation
     uploads.py            photo and map-shape validation
+    ml/
+      dataset.csv         labeled RU/KZ/EN report texts (category, urgent)
+      classifier.py       category model, urgency model + hazard-word rules, explanations
+      evaluate.py         hold-out and cross-validation metrics
+      routes.py           suggestion endpoint and admin urgency override
   test_api.py             API and workflow tests
+  test_ml.py              model quality gates, regression and robustness tests
 frontend/src/
   App.jsx                 application state and page composition
   components/             map, filters, report form/details, lists, and trends
@@ -79,12 +86,12 @@ The SQLite database is auto-created and seeded with 3 sample issues on first run
 ## Demo flow
 
 1. Open Map and inspect pins with different statuses.
-2. Click **Report an issue**. Enter title, description, category, click on the location picker map and optionally choose a photo.
+2. Click **Report an issue**. Enter title and description (for example “Оборваны провода, рядом играют дети”) and watch the category suggestion and urgency hint appear; pick a category, click on the location picker map and optionally choose a photo.
 3. Click **Submit report**. See it on the map.
 4. Open a report to confirm it, follow it, or add a community update; visit **Following** to see followed reports and their status/comment feed.
 5. Use **Use my location** to center the map and enable distance filtering (location stays in the browser).
 6. Log in as admin, link same-category duplicates from a report’s details, and change status to see linked reports progress together.
-7. Review or remove community updates, then open the **Review queue** and inspect priority scores and status timelines.
+7. Review or remove community updates, then open the **Review queue** and inspect priority scores (urgent reports get +10) and status timelines. Admins can override the urgency flag from a report’s details.
 8. Visit **Dashboard** to explore weekly report trends, categories, and confirmed unresolved hotspots.
 
 ## API
@@ -99,6 +106,8 @@ The SQLite database is auto-created and seeded with 3 sample issues on first run
 - `GET` / `POST` `/api/issues/{id}/comments`; admin `DELETE` `/api/issues/{id}/comments/{comment_id}`
 - Admin `POST` / `DELETE` `/api/admin/issues/{id}/duplicates/{duplicate_id}` (same-category reports)
 - Admin `GET /api/admin/analytics/trends?weeks=12`
+- `POST /api/ml/suggest` (JSON `{ "title": "...", "description": "..." }`; returns category and urgency suggestion)
+- `PATCH /api/issues/{id}/urgency` (admin; JSON `{ "urgent": true }`)
 - `GET /api/issues/{id}/history`
 - `GET /api/admin/review-queue` (admin)
 - `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
@@ -122,6 +131,15 @@ The SQLite database is auto-created and seeded with 3 sample issues on first run
 - `backend/cityfix.sqlite3` and `backend/uploads/` contain local demo data and are intentionally excluded from Git.
 - Only use invented demonstration reports or obtain consent for real-world images/locations.
 
+## Smart suggestions (ML)
+
+- **Category suggestion.** A logistic regression over TF-IDF character n-grams (robust to typos and Russian/Kazakh word endings) suggests a category from the title and description. The form only shows suggestions with at least 45% confidence; the user always makes the final choice.
+- **Urgency flag.** An urgency model is combined with a list of hazard words in three languages (wires, open manhole, fire, ice, children...). A report is urgent if either fires, because missing a dangerous report costs more than a false alarm. Urgent open reports get +10 priority; admins can override the flag.
+- **Explanations.** Category keywords come from occlusion: each word is removed in turn and the words whose removal lowers the confidence most are shown.
+- **Data.** `backend/cityfix/ml/dataset.csv` holds about 360 invented example texts. Models are trained in memory from it at startup (well under a second); no pickled model files are stored. Add rows to improve the models, then check the metrics.
+- **Metrics.** From `backend`: `python -m cityfix.ml.evaluate` prints a classification report, confusion matrix, 5-fold cross-validation, and the misclassified hold-out examples. Current values: category accuracy ≈ 0.79 hold-out / 0.81 cross-validated; urgency recall ≈ 0.52 for the model alone and ≈ 0.90 for model + hazard words (the hazard list was written with the whole dataset in view, so that figure is optimistic).
+- **Limits.** The dataset is small and synthetic; treat suggestions as a classroom demo, not a reliable triage system. Without scikit-learn installed the app runs normally, just without suggestions.
+
 ## Tests
 
 From `backend`, with virtual environment active:
@@ -129,3 +147,5 @@ From `backend`, with virtual environment active:
 ```bash
 pytest -q
 ```
+
+`test_ml.py` checks quality gates on held-out data (category accuracy ≥ 0.75, urgency recall ≥ 0.80), fixed examples in all three languages, robustness to case, whitespace and typos, and that the app keeps working without the model.

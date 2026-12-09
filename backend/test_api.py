@@ -156,6 +156,7 @@ def test_nearby_same_category_reports_are_grouped(client):
     assert reports[other_category['id']]['duplicate_group_id'] is None
     assert reports[first['id']]['priority_score'] == (
         reports[first['id']]['seen_count'] * 2 + reports[first['id']]['open_days']
+        + (10 if reports[first['id']]['urgent'] else 0)
     )
 
 

@@ -1,0 +1,363 @@
+text,category,urgent
+"Яма на дороге. Глубокая выбоина посреди проезжей части на Абая",Road,0
+"Большая яма на перекрёстке. Машины объезжают её по встречной полосе, уже было ДТП",Road,1
+"Трещины в асфальте. Асфальт на улице весь в трещинах после зимы",Road,0
+"Провал асфальта. Посреди дороги образовался провал, машина может провалиться",Road,1
+"Стёрлась разметка. На дороге совсем не видно разметки полос",Road,0
+"Не работает светофор. Светофор на перекрёстке не работает, машины едут как попало, опасно",Road,1
+"Светофор мигает жёлтым весь день, на перекрёстке пробка",Road,0
+"Колея на дороге. После ремонта осталась глубокая колея",Road,0
+"Ямы во дворе. Дорога во дворе вся в ямах, после дождя огромные лужи",Road,0
+"Открытый люк на проезжей части. Крышки нет, машина может попасть колесом",Road,1
+"Сломан дорожный знак. Знак уступи дорогу погнут и лежит на земле",Road,0
+"Нет знака пешеходного перехода, водители не останавливаются",Road,0
+"Плохой ремонт дороги. Залатали яму, а через неделю асфальт опять разрушился",Road,0
+"Гололёд на дороге. Дорогу не посыпали, машины скользят на спуске, уже несколько аварий",Road,1
+"Дорогу размыло. После ливня размыло полотно дороги, ехать невозможно",Road,1
+"Лежачий полицейский разрушен, торчит арматура",Road,1
+"Выбоины на объездной. Много мелких выбоин на правой полосе",Road,0
+"Неровная дорога. Асфальт волнами, машины сильно трясёт",Road,0
+"Не убран снег с дороги. Улица не чищена уже три дня",Road,0
+"Обрушился край дороги возле арыка, грузовики проезжают рядом",Road,1
+"Нет асфальта. Грунтовая дорога в микрорайоне, пыль летом и грязь весной",Road,0
+"Решётка ливнёвки провалилась на проезжей части, глубокая дыра",Road,1
+"Камни на дороге после ремонта, отлетают в стёкла машин",Road,0
+"Яма у въезда во двор. Каждый день машины бьют подвеску",Road,0
+"Pothole on the road. Deep pothole in the middle of the lane near the junction",Road,0
+"Huge pothole at the intersection, cars swerve into oncoming traffic, very dangerous",Road,1
+"Cracked asphalt. The road surface is full of cracks after winter",Road,0
+"Road markings faded. Lane lines are almost invisible",Road,0
+"Traffic light is not working at the crossroads, cars drive randomly, accident risk",Road,1
+"Sinkhole opened in the road, a car could fall in",Road,1
+"Uneven road with deep ruts after the repair work",Road,0
+"Bent road sign lying on the ground near the turn",Road,0
+"Icy road on the hill, cars are sliding, several crashes already",Road,1
+"Missing manhole cover on the driving lane",Road,1
+"The street was not cleared of snow for three days",Road,0
+"Patched pothole broke again a week after repair",Road,0
+"Speed bump is broken and rebar is sticking out",Road,1
+"Gravel all over the road after construction",Road,0
+"Жолда шұңқыр бар. Абай көшесінде терең шұңқыр пайда болды",Road,0
+"Қиылыста үлкен шұңқыр, көліктер қарсы жолаққа шығып кетеді, қауіпті",Road,1
+"Асфальт жарылған. Қыстан кейін жол бетінде көп жарықтар бар",Road,0
+"Жол белгілері өшіп қалған, жолақтар көрінбейді",Road,0
+"Бағдаршам істемейді, қиылыста көліктер ретсіз жүреді, апат болуы мүмкін",Road,1
+"Жол ортасында ойық пайда болды, көлік түсіп кетуі мүмкін",Road,1
+"Жөндеуден кейін жол тегіс емес, терең із қалған",Road,0
+"Жол белгісі майысып жерге құлап жатыр",Road,0
+"Жол тайғақ, көліктер сырғанап жатыр, бірнеше апат болды",Road,1
+"Көлік жолында люктің қақпағы жоқ",Road,1
+"Көшеден қар үш күн бойы тазаланбаған",Road,0
+"Аулада жол толған шұңқыр, жаңбырдан кейін үлкен шалшықтар",Road,0
+"Фонарь не горит. Возле остановки на Абая не работает уличный фонарь, вечером темно",Lighting,0
+"Нет освещения на улице. Вся улица без света, ночью идти страшно",Lighting,0
+"Фонарь мигает всю ночь и мешает спать",Lighting,0
+"Оборваны провода. Провода от фонаря свисают до земли, рядом ходят дети",Lighting,1
+"Искрит фонарный столб. Из щитка на столбе летят искры",Lighting,1
+"Наклонился фонарный столб и может упасть на тротуар",Lighting,1
+"Не работает освещение в парке, вечером гулять невозможно",Lighting,0
+"Темно на пешеходном переходе. Переход не освещён, водители не видят людей",Lighting,1
+"Фонари горят днём. Уличное освещение включено весь день",Lighting,0
+"Разбит плафон фонаря, лампа висит на проводе",Lighting,0
+"Открыт электрощиток освещения, провода торчат наружу",Lighting,1
+"Не горят фонари во дворе дома уже две недели",Lighting,0
+"Тусклый свет. Фонари светят очень слабо, ничего не видно",Lighting,0
+"Нет света в подземном переходе",Lighting,0
+"Освещение на детской площадке не работает",Lighting,0
+"Половина фонарей на проспекте не горит",Lighting,0
+"Упал фонарный столб на тротуар после ветра",Lighting,1
+"Лампа в фонаре постоянно гаснет и включается",Lighting,0
+"Нет освещения на остановке, ночью страшно ждать автобус",Lighting,0
+"Оголённый кабель уличного освещения лежит на земле, опасно",Lighting,1
+"Фонарь не работает возле школы, дети идут в темноте",Lighting,1
+"Перегорела лампа в фонаре у подъезда",Lighting,0
+"Подсветка моста не работает",Lighting,0
+"Streetlight is out near the bus stop, very dark in the evening",Lighting,0
+"The whole street has no lighting at night",Lighting,0
+"Street lamp keeps flickering all night",Lighting,0
+"Wires from the lamp post are hanging down to the ground, kids play nearby",Lighting,1
+"Sparks coming from the electrical box on the light pole",Lighting,1
+"Light pole is leaning and may fall on the sidewalk",Lighting,1
+"Park lights are not working, impossible to walk in the evening",Lighting,0
+"Crosswalk is not lit at night, drivers cannot see pedestrians",Lighting,1
+"Streetlights stay on during the day",Lighting,0
+"Broken lamp cover, the bulb hangs on the wire",Lighting,0
+"Exposed lighting cable lying on the ground",Lighting,1
+"Dim street lights, you can barely see anything",Lighting,0
+"Half of the lamps on the avenue are dark",Lighting,0
+"Bulb burned out in the lamp by the entrance",Lighting,0
+"Көше шамы жанбайды. Аялдама жанында кешке қараңғы",Lighting,0
+"Көшеде жарық жоқ, түнде жүру қорқынышты",Lighting,0
+"Шам түні бойы жыпылықтайды",Lighting,0
+"Шам бағанасынан сымдар жерге дейін салбырап тұр, жанында балалар ойнайды",Lighting,1
+"Бағанадағы электр қалқанынан ұшқын шығып жатыр",Lighting,1
+"Шам бағанасы қисайып тұр, тротуарға құлауы мүмкін",Lighting,1
+"Саябақта жарық істемейді, кешке серуендеу мүмкін емес",Lighting,0
+"Жаяу жүргінші өткелі түнде жарықтандырылмаған, жүргізушілер адамдарды көрмейді",Lighting,1
+"Көше шамдары күндіз жанып тұр",Lighting,0
+"Аулада шамдар екі апта бойы жанбайды",Lighting,0
+"Жарықтандыру кабелі ашық жерде жатыр, қауіпті",Lighting,1
+"Мектеп жанындағы шам жанбайды, балалар қараңғыда жүреді",Lighting,1
+"Переполнен мусорный бак. Контейнеры не вывозили неделю, мусор вокруг",Waste,0
+"Стихийная свалка. За гаражами образовалась свалка строительного мусора",Waste,0
+"Мусор на остановке. Урна переполнена, мусор разлетается",Waste,0
+"Неприятный запах от мусорных контейнеров во дворе",Waste,0
+"Горит мусор. В контейнере загорелся мусор, дым идёт в окна",Waste,1
+"Не вывозят мусор. Мусоровоз не приезжал уже десять дней",Waste,0
+"Сломан мусорный контейнер, крышки нет, мусор растаскивают собаки",Waste,0
+"Битое стекло на детской площадке, дети могут порезаться",Waste,1
+"Пакеты с мусором оставили прямо у подъезда",Waste,0
+"Нет урн в парке, люди бросают мусор на землю",Waste,0
+"Свалка покрышек на пустыре",Waste,0
+"Мусор в арыке. Арык забит пакетами и бутылками",Waste,0
+"Медицинские отходы и шприцы валяются возле школы",Waste,1
+"Строительный мусор оставили после ремонта на тротуаре",Waste,0
+"Опавшие листья не убирают, всё гниёт",Waste,0
+"Жгут мусор во дворе, едкий дым, нечем дышать",Waste,1
+"Контейнеры для раздельного сбора переполнены",Waste,0
+"Бутылки и пакеты на берегу реки",Waste,0
+"Крысы возле мусорки. Из-за мусора развелись крысы",Waste,0
+"Слив отходов. Из канализации течёт грязная вода с запахом",Waste,0
+"Выбросили старый диван и холодильник у контейнеров",Waste,0
+"Разбросан мусор после праздника в сквере",Waste,0
+"Химические бочки оставили на пустыре, сильный запах",Waste,1
+"Мусорная площадка грязная, контейнеры не моют",Waste,0
+"Overflowing bin, waste has not been collected for a week",Waste,0
+"Illegal dump of construction waste behind the garages",Waste,0
+"Trash bin at the bus stop is full and garbage is flying around",Waste,0
+"Bad smell from the garbage containers in the yard",Waste,0
+"Garbage is on fire in the container, smoke going into windows",Waste,1
+"Garbage truck has not come for ten days",Waste,0
+"Broken glass on the playground, children can get hurt",Waste,1
+"Bags of rubbish left right at the entrance",Waste,0
+"No trash cans in the park, people throw litter on the ground",Waste,0
+"Irrigation ditch is clogged with bags and bottles",Waste,0
+"Used syringes lying near the school",Waste,1
+"Old furniture dumped next to the containers",Waste,0
+"Someone is burning trash in the yard, toxic smoke",Waste,1
+"Plastic bottles and litter along the river bank",Waste,0
+"Қоқыс жәшігі толып кеткен, бір апта бойы шығарылмаған",Waste,0
+"Гараждардың артында құрылыс қоқысының үйіндісі пайда болды",Waste,0
+"Аялдамадағы қоқыс жәшігі толы, қоқыс жан-жаққа шашылып жатыр",Waste,0
+"Аулада қоқыс контейнерлерінен жағымсыз иіс шығады",Waste,0
+"Контейнерде қоқыс жанып жатыр, түтін терезеге кіреді",Waste,1
+"Қоқыс тасушы көлік он күн бойы келмеді",Waste,0
+"Балалар алаңында сынған шыны жатыр, балалар кесіп алуы мүмкін",Waste,1
+"Саябақта қоқыс жәшіктері жоқ, адамдар қоқысты жерге тастайды",Waste,0
+"Арық пакеттер мен бөтелкелерге толып қалған",Waste,0
+"Мектеп жанында шприцтер шашылып жатыр",Waste,1
+"Аулада қоқыс өртеп жатыр, улы түтін",Waste,1
+"Өзен жағасында пластик бөтелкелер мен қоқыс",Waste,0
+"Разбит тротуар. Плитка на тротуаре вся разбита, люди спотыкаются",Sidewalk,0
+"Нет тротуара. Людям приходится идти по проезжей части, опасно для детей",Sidewalk,1
+"Высокий бордюр на переходе, коляски и инвалидные кресла не проезжают",Sidewalk,0
+"Нет пандуса у входа в поликлинику",Sidewalk,0
+"Лёд на тротуаре. Тротуар не посыпан, люди падают",Sidewalk,1
+"Открытый люк на тротуаре, ночью можно упасть",Sidewalk,1
+"Машины паркуются на тротуаре, пешеходам негде пройти",Sidewalk,0
+"Лужа на тротуаре. После дождя весь тротуар под водой",Sidewalk,0
+"Сломана лестница в подземный переход, ступени обвалились",Sidewalk,1
+"Плитка вздулась корнями деревьев",Sidewalk,0
+"Тротуар перекопан. Раскопали и не закопали траншею, обходить по дороге",Sidewalk,1
+"Нет пешеходного перехода у школы, дети перебегают дорогу",Sidewalk,1
+"Не чищен снег на тротуаре, пройти невозможно",Sidewalk,0
+"Узкий тротуар, двоим не разойтись",Sidewalk,0
+"Сломаны перила на лестнице у моста",Sidewalk,1
+"Велодорожка разбита и заросла травой",Sidewalk,0
+"Тротуар просел, образовалась яма с водой",Sidewalk,0
+"Строители заняли тротуар забором, прохода нет",Sidewalk,0
+"Яма на тротуаре возле подъезда",Sidewalk,0
+"Нет тротуара до остановки, ходим по грязи",Sidewalk,0
+"Сосульки над тротуаром, могут упасть на прохожих",Sidewalk,1
+"Пешеходная дорожка в парке разрушена",Sidewalk,0
+"Ступеньки на переходе скользкие и без поручней",Sidewalk,0
+"Тактильная плитка для незрячих разбита",Sidewalk,0
+"Broken sidewalk tiles, people keep tripping",Sidewalk,0
+"There is no sidewalk, people walk on the road, dangerous for children",Sidewalk,1
+"High curb at the crossing, strollers and wheelchairs cannot pass",Sidewalk,0
+"No ramp at the clinic entrance",Sidewalk,0
+"Ice on the sidewalk, it was not salted and people are falling",Sidewalk,1
+"Open manhole on the sidewalk, someone could fall at night",Sidewalk,1
+"Cars are parked on the sidewalk, no room for pedestrians",Sidewalk,0
+"Sidewalk flooded after the rain",Sidewalk,0
+"Steps to the underpass collapsed",Sidewalk,1
+"Tree roots lifted the paving",Sidewalk,0
+"Trench dug across the footpath and left open",Sidewalk,1
+"Snow not cleared on the walkway, impossible to pass",Sidewalk,0
+"Bike lane is cracked and overgrown with grass",Sidewalk,0
+"Icicles hanging over the sidewalk can fall on people",Sidewalk,1
+"Тротуардағы плиткалар сынған, адамдар сүрініп құлайды",Sidewalk,0
+"Тротуар жоқ, адамдар көлік жолымен жүреді, балаларға қауіпті",Sidewalk,1
+"Өткелдегі жиек биік, арбалар мен мүгедектер арбасы өте алмайды",Sidewalk,0
+"Емхананың кіреберісінде пандус жоқ",Sidewalk,0
+"Тротуарда мұз, құм себілмеген, адамдар құлап жатыр",Sidewalk,1
+"Тротуарда люк ашық, түнде құлап кетуге болады",Sidewalk,1
+"Көліктер тротуарға тұрады, жаяу жүргіншілерге жол жоқ",Sidewalk,0
+"Жаңбырдан кейін тротуарды су басып қалды",Sidewalk,0
+"Жерасты өткелінің баспалдақтары құлап қалған",Sidewalk,1
+"Тротуардағы қар тазаланбаған, өту мүмкін емес",Sidewalk,0
+"Тротуардың үстінде мұз сүңгілері ілініп тұр, адамдарға құлауы мүмкін",Sidewalk,1
+"Велосипед жолы бұзылған",Sidewalk,0
+"Сломана скамейка в сквере, торчат гвозди",Other,0
+"Граффити на стене дома",Other,0
+"Стая бродячих собак у школы, нападают на детей",Other,1
+"Прорвало трубу. Из-под земли бьёт вода, затопило двор",Other,1
+"Упало дерево и перегородило проезд, задело провода",Other,1
+"Сломаны качели на детской площадке, ребёнок может упасть",Other,1
+"Сухое дерево может упасть на детскую площадку",Other,1
+"Громкая музыка из кафе по ночам",Other,0
+"Не работает фонтан в парке",Other,0
+"Нужна новая скамейка на остановке",Other,0
+"Заросли травы и бурьян во дворе",Other,0
+"Сломан забор у школьного стадиона",Other,0
+"Объявления и реклама расклеены на всех столбах",Other,0
+"Нет детской площадки в новом микрорайоне",Other,0
+"Деревья не поливают, газон засох",Other,0
+"Нет воды в доме уже сутки",Other,0
+"Протекает крыша остановки",Other,0
+"Разбита беседка в парке",Other,0
+"Ржавая горка на площадке с острыми краями",Other,1
+"Нужно больше парковочных мест для велосипедов",Other,0
+"Запах газа во дворе возле трубы",Other,1
+"Канализация переполнена, вода течёт по двору",Other,0
+"Сломан банкомат возле остановки",Other,0
+"Мешают ветки деревьев, нужно подрезать",Other,0
+"Broken bench in the square with nails sticking out",Other,0
+"Graffiti on the building wall",Other,0
+"Pack of stray dogs near the school attacking children",Other,1
+"Water pipe burst, water is flooding the yard",Other,1
+"Fallen tree blocking the street and touching the wires",Other,1
+"Broken swing on the playground, a child could fall",Other,1
+"Loud music from the cafe every night",Other,0
+"Fountain in the park is not working",Other,0
+"Weeds and tall grass everywhere in the yard",Other,0
+"Fence of the school stadium is broken",Other,0
+"Smell of gas near the pipe in the yard",Other,1
+"Need more bike parking in the center",Other,0
+"Leaking roof at the bus shelter",Other,0
+"No playground in the new district",Other,0
+"Саябақтағы орындық сынған, шегелер шығып тұр",Other,0
+"Үйдің қабырғасында граффити",Other,0
+"Мектеп жанында қаңғыбас иттер үйірі балаларға шабуыл жасайды",Other,1
+"Су құбыры жарылды, ауланы су басты",Other,1
+"Ағаш құлап көшені жауып қалды, сымдарға тиіп тұр",Other,1
+"Балалар алаңындағы әткеншек сынған, бала құлап қалуы мүмкін",Other,1
+"Түнде кафеден қатты музыка естіледі",Other,0
+"Саябақтағы субұрқақ істемейді",Other,0
+"Аулада арамшөп пен биік шөп өсіп кеткен",Other,0
+"Ауладағы құбыр жанында газ иісі шығады",Other,1
+"Аялдаманың шатыры ағып тұр",Other,0
+"Жаңа шағын ауданда балалар алаңы жоқ",Other,0
+"яма",Road,0
+"ямы на улице Толе би",Road,0
+"дорога вся в ямах проехать нельзя",Road,0
+"разбитая дорога в микрорайоне",Road,0
+"асфальт раскрошился у поворота",Road,0
+"на дороге яма колесо пробил",Road,0
+"выбоина на трассе машины тормозят резко может быть авария",Road,1
+"светофор сломан на перекрёстке у рынка",Road,1
+"нет разметки на новой дороге",Road,0
+"дорожный знак закрыт ветками его не видно",Road,0
+"ремонт дороги бросили на полпути",Road,0
+"асвальт плохой везде дыры",Road,0
+"яма на дороге заполнилась водой ее не видно ночью опасно",Road,1
+"нужен лежачий полицейский машины гоняют у школы",Road,0
+"дорогу перекопали и не восстановили",Road,0
+"pothole",Road,0
+"bad road full of holes",Road,0
+"broken asphalt on the main street",Road,0
+"traffic signal broken at the market crossing",Road,1
+"road repair abandoned halfway",Road,0
+"pothole filled with water invisible at night dangerous",Road,1
+"жол бұзылған",Road,0
+"көшеде шұңқырлар көп",Road,0
+"жол жөндеуі аяқталмай қалды",Road,0
+"бағдаршам бұзылған базар жанындағы қиылыста",Road,1
+"жолдағы шұңқырға су толып түнде көрінбейді қауіпті",Road,1
+"не горит фонарь",Lighting,0
+"фонарь",Lighting,0
+"темно на улице фонари не работают",Lighting,0
+"во дворе нет света вечером темно",Lighting,0
+"лампа уличного фонаря разбита",Lighting,0
+"фанарь не горит третий день",Lighting,0
+"освещение отключено на всей улице",Lighting,0
+"столб освещения повреждён машиной провода оголены",Lighting,1
+"на проводах фонаря висит ветка искрит",Lighting,1
+"свет на аллее парка не включается",Lighting,0
+"фонарь моргает",Lighting,0
+"dark street no lights",Lighting,0
+"street lamp broken",Lighting,0
+"lights are off in the whole yard",Lighting,0
+"lamp post damaged by a car wires exposed",Lighting,1
+"street light flashing",Lighting,0
+"шам жанбайды",Lighting,0
+"көшеде шамдар істемейді қараңғы",Lighting,0
+"аулада жарық жоқ",Lighting,0
+"шам бағанасын көлік соғып кетті сымдары ашық тұр",Lighting,1
+"шам жыпылықтайды",Lighting,0
+"мусор",Waste,0
+"мусор не вывозят",Waste,0
+"кругом мусор и грязь",Waste,0
+"урна сломана мусор на земле",Waste,0
+"свалка мусора возле дома",Waste,0
+"мусорка переполнена воняет",Waste,0
+"мусор горит дым на весь район",Waste,1
+"выбросили строительный мусор у дороги",Waste,0
+"мусорные пакеты разорвали собаки",Waste,0
+"нужно поставить больше урн",Waste,0
+"на площадке разбитые бутылки и стекло",Waste,1
+"garbage",Waste,0
+"trash everywhere",Waste,0
+"bins are overflowing and smell",Waste,0
+"dump near the houses",Waste,0
+"glass bottles smashed on the playground",Waste,1
+"қоқыс",Waste,0
+"қоқыс шығарылмайды",Waste,0
+"қоқыс жәшігі толып сасық иіс шығады",Waste,0
+"үй жанында қоқыс үйіндісі",Waste,0
+"қоқыс жанып жатыр бүкіл ауданға түтін",Waste,1
+"тротуар разбит",Sidewalk,0
+"плитка на тротуаре отвалилась",Sidewalk,0
+"тротуар весь в ямах",Sidewalk,0
+"на тротуаре гололед старушка упала",Sidewalk,1
+"негде пройти пешеходам",Sidewalk,0
+"пешеходный переход стёрся у школы дети переходят где попало",Sidewalk,1
+"на тротуаре стоят машины",Sidewalk,0
+"бордюр разбит на тротуаре",Sidewalk,0
+"на тротуаре лужа не пройти",Sidewalk,0
+"пандус слишком крутой для коляски",Sidewalk,0
+"на тротуаре открытый колодец без крышки",Sidewalk,1
+"sidewalk broken",Sidewalk,0
+"tiles missing on the footpath",Sidewalk,0
+"no way for pedestrians to walk",Sidewalk,0
+"icy sidewalk an old woman fell",Sidewalk,1
+"open well without a cover on the footpath",Sidewalk,1
+"тротуар бұзылған",Sidewalk,0
+"тротуардағы плитка түсіп қалған",Sidewalk,0
+"жаяу жүргіншілерге жүретін жер жоқ",Sidewalk,0
+"тротуарда тайғақ мұз қарт әйел құлап қалды",Sidewalk,1
+"тротуарда қақпағы жоқ құдық",Sidewalk,1
+"собаки",Other,0
+"бродячие собаки во дворе",Other,0
+"скамейка сломана",Other,0
+"детская площадка в плохом состоянии",Other,0
+"нужно покрасить забор",Other,0
+"граффити на остановке",Other,0
+"дерево наклонилось над дорогой может упасть",Other,1
+"вода течёт из трубы на улице",Other,0
+"в парке не хватает скамеек",Other,0
+"сломан турник на спортивной площадке",Other,0
+"шумная стройка ночью",Other,0
+"затопило подвал водой из трубы",Other,1
+"stray dogs in the yard",Other,0
+"bench broken",Other,0
+"playground equipment is old",Other,0
+"tree leaning over the road may fall",Other,1
+"construction noise at night",Other,0
+"basement flooded by a burst pipe",Other,1
+"қаңғыбас иттер",Other,0
+"орындық сынған",Other,0
+"балалар алаңы нашар жағдайда",Other,0
+"ағаш жолға қисайып тұр құлауы мүмкін",Other,1
+"түнде құрылыс шуы",Other,0
+"құбыр жарылып жертөлені су басты",Other,1

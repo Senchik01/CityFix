@@ -10,6 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from cityfix.community import router as community_router
 from cityfix.database import UPLOADS, connect, init_db
 from cityfix.domain import as_issue, issue_payloads, linked_issue_ids, nearby_groups, valid_voter_id
+from cityfix.ml import classifier
+from cityfix.ml.routes import router as ml_router
 from cityfix.schemas import ConfirmationIn, LoginIn, StatusUpdate
 from cityfix.security import admin_tokens, require_admin
 from cityfix.uploads import parse_shape, save_image
@@ -23,6 +25,8 @@ ADMIN_PASSWORD = os.environ.get("CITYFIX_ADMIN_PASSWORD")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    if classifier.available():
+        classifier.models()  # train once at startup so the first suggestion is fast
     yield
 
 
@@ -35,6 +39,7 @@ app.add_middleware(
 )
 app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
 app.include_router(community_router)
+app.include_router(ml_router)
 
 
 @app.post("/api/auth/login")
@@ -156,18 +161,23 @@ async def create_issue(
         raise HTTPException(400, "Invalid coordinates")
     shape_data = parse_shape(shape)
 
+    suggestion = classifier.suggest(f"{title.strip()}. {description.strip()}")
+    urgent = bool(suggestion and suggestion["urgency"]["urgent"])
+    urgency_source = suggestion["urgency"]["source"] if urgent else None
+
     image_url = None
     if image and image.filename:
         image_url = await save_image(image)
 
     with connect() as c:
         cur = c.execute(
-            """INSERT INTO issues(title,description,category,latitude,longitude,status,image_url,shape,created_at)
-               VALUES(?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO issues(title,description,category,latitude,longitude,status,image_url,shape,created_at,
+                                   urgent,urgency_source)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 title.strip(), description.strip(), category, latitude, longitude, "New", image_url,
                 json.dumps(shape_data) if shape_data else None,
-                datetime.now(timezone.utc).isoformat(),
+                datetime.now(timezone.utc).isoformat(), int(urgent), urgency_source,
             ),
         )
         issue_id = cur.lastrowid
