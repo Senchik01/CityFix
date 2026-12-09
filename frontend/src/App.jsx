@@ -241,6 +241,15 @@ function App() {
     }
   };
 
+  const updateUrgency = async (issue, urgent) => {
+    try {
+      await request(`/api/issues/${issue.id}/urgency`, jsonOptions('PATCH', {urgent}, token));
+      await refresh();
+    } catch (requestError) {
+      handleAdminError(requestError);
+    }
+  };
+
   const linkDuplicates = async (issue, duplicate) => {
     try {
       await request(`/api/admin/issues/${issue.id}/duplicates/${duplicate}`, {method: 'POST', headers: authHeaders(token)});
@@ -422,7 +431,7 @@ function App() {
               {page === 'queue' && <span className="queue-rank" aria-label={`Priority rank ${index + 1}`}>{index + 1}</span>}
               <div className={page === 'queue' ? 'queue-report' : ''}>
                 <IssueCard issue={issue} onSelect={selectIssue}/>
-                {page === 'queue' && <small>Priority {issue.priority_score} · {issue.seen_count} sightings · {issue.open_days} open days</small>}
+                {page === 'queue' && <small>Priority {issue.priority_score} · {issue.seen_count} sightings · {issue.open_days} open days{issue.urgent ? ' · urgent +10' : ''}</small>}
               </div>
             </div>
           ))}</div> : <p className="muted empty-state">{page === 'following'
@@ -472,7 +481,7 @@ function App() {
       {selected && <IssueDetails
         issue={selected} allIssues={issues} history={history} comments={comments} isAdmin={isAdmin}
         onClose={() => setSelected(null)} onFollow={toggleFollow} onConfirmation={toggleConfirmation}
-        onStatus={updateStatus} onDelete={deleteIssue} onLink={linkDuplicates} onUnlink={unlinkDuplicates}
+        onStatus={updateStatus} onUrgency={updateUrgency} onDelete={deleteIssue} onLink={linkDuplicates} onUnlink={unlinkDuplicates}
         onAddComment={addComment} onDeleteComment={deleteComment} onUploadPhoto={uploadResolutionPhoto}
       />}
       {adding && <ReportForm onClose={() => setAdding(false)} onSubmit={submitReport}/>}

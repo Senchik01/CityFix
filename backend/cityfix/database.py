@@ -45,6 +45,11 @@ def init_db():
         columns = [row["name"] for row in connection.execute("PRAGMA table_info(issues)")]
         if "shape" not in columns:
             connection.execute("ALTER TABLE issues ADD COLUMN shape TEXT")
+        if "urgent" not in columns:
+            connection.execute("ALTER TABLE issues ADD COLUMN urgent INTEGER NOT NULL DEFAULT 0")
+        if "urgency_source" not in columns:
+            # Who set the flag: model, rules, model+rules, or admin (a manual override).
+            connection.execute("ALTER TABLE issues ADD COLUMN urgency_source TEXT")
         connection.execute("""CREATE TABLE IF NOT EXISTS confirmations (
             issue_id INTEGER NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
             voter_id TEXT NOT NULL,

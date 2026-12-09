@@ -21,6 +21,7 @@ export default function IssueCard({issue, onSelect}) {
           {issue.user_following ? <><span aria-hidden="true"> · </span><Star size={13} aria-label="Following"/></> : null}
         </small>
       </span>
+      {issue.urgent && issue.status !== 'Resolved' && <span className="pill urgent">Urgent</span>}
       <span className={`pill ${issue.status.replaceAll(' ', '-')}`}>{issue.status}</span>
       {issue.priority_score > 0 && <span className="sr-only"> Priority score {issue.priority_score}</span>}
     </button>

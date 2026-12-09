@@ -3,6 +3,7 @@ import {Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, useMap,
 import {ArrowRight, X} from 'lucide-react';
 import {categories, defaultShape, initialMapCenter, statusColors} from '../lib/domain.js';
 import useModalAccessibility from '../hooks/useModalAccessibility.js';
+import SmartSuggestion from './SmartSuggestion.jsx';
 
 const emptyForm = {title: '', description: '', category: 'Road', latitude: initialMapCenter[0], longitude: initialMapCenter[1]};
 
@@ -67,6 +68,11 @@ export default function ReportForm({onClose, onSubmit}) {
     setError('');
   };
 
+  const changeCategory = category => {
+    setForm(current => ({...current, category}));
+    changeShape(defaultShape[category] || 'point');
+  };
+
   const submit = async event => {
     event.preventDefault();
     setSaving(true);
@@ -104,12 +110,10 @@ export default function ReportForm({onClose, onSubmit}) {
               value={form.description} placeholder="Describe what happened..."
               onChange={event => setForm({...form, description: event.target.value})}/>
           </label>
+          <SmartSuggestion title={form.title} description={form.description} category={form.category}
+            onApplyCategory={changeCategory}/>
           <label className="field" htmlFor="report-category"><b>Category</b>
-            <select id="report-category" value={form.category} onChange={event => {
-              const category = event.target.value;
-              setForm(current => ({...current, category}));
-              changeShape(defaultShape[category] || 'point');
-            }}>
+            <select id="report-category" value={form.category} onChange={event => changeCategory(event.target.value)}>
               {categories.map(category => <option key={category}>{category}</option>)}
             </select>
           </label>
