@@ -1,8 +1,9 @@
 import {useEffect, useState} from 'react';
-import {Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents} from 'react-leaflet';
+import {Circle, CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents} from 'react-leaflet';
 import {ArrowRight, X} from 'lucide-react';
 import {categories, defaultShape, initialMapCenter, statusColors} from '../lib/domain.js';
 import useModalAccessibility from '../hooks/useModalAccessibility.js';
+import SimilarReports, {useSimilarReports} from './SimilarReports.jsx';
 import SmartSuggestion from './SmartSuggestion.jsx';
 
 const emptyForm = {title: '', description: '', category: 'Road', latitude: initialMapCenter[0], longitude: initialMapCenter[1]};
@@ -26,7 +27,7 @@ function formatRadius(radius) {
   return radius >= 1000 ? `${(radius / 1000).toFixed(1)} km` : `${radius} m`;
 }
 
-export default function ReportForm({onClose, onSubmit}) {
+export default function ReportForm({voterId, onClose, onSubmit, onConfirmExisting}) {
   const [form, setForm] = useState(emptyForm);
   const [shapeType, setShapeType] = useState(defaultShape.Road);
   const [radius, setRadius] = useState(50);
@@ -36,6 +37,7 @@ export default function ReportForm({onClose, onSubmit}) {
   const [error, setError] = useState('');
   const {dialogRef, closeRef} = useModalAccessibility(onClose);
   const center = [form.latitude, form.longitude];
+  const similarReports = useSimilarReports({...form, voterId});
 
   const setCoordinate = (key, value) => {
     setForm(current => ({...current, [key]: Number(value)}));
@@ -160,9 +162,16 @@ export default function ReportForm({onClose, onSubmit}) {
                 {shapeType === 'line' && points.length > 1 && <Polyline positions={points} pathOptions={{color: statusColors.New, weight: 5}}/>}
                 {shapeType === 'line' && points.map((point, index) => <CircleMarker key={`${point[0]}-${point[1]}-${index}`}
                   center={point} radius={5} pathOptions={{color: statusColors.New}}/>)}
+                {similarReports.map(report => (
+                  <CircleMarker key={`similar-${report.id}`} center={[report.latitude, report.longitude]} radius={7}
+                    pathOptions={{color: '#6f7f75', fillColor: '#a7b4ac', fillOpacity: 0.8, weight: 2}}>
+                    <Tooltip>#{report.id} · {report.title}</Tooltip>
+                  </CircleMarker>
+                ))}
               </MapContainer>
             </div>
-            <small className="muted">Click the map to set the location{shapeType === 'line' ? ' and add a line point' : ''}; coordinates can also be typed directly.</small>
+            <small className="muted">Click the map to set the location{shapeType === 'line' ? ' and add a line point' : ''}; coordinates can also be typed directly.{similarReports.length > 0 && ' Grey dots are existing reports nearby.'}</small>
+            <SimilarReports reports={similarReports} onConfirm={onConfirmExisting}/>
           </fieldset>
 
           <label className="field" htmlFor="report-image"><b>Photo (optional, max 5 MB)</b>

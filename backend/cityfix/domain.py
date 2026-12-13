@@ -6,6 +6,7 @@ import re
 
 from .database import connect
 
+CATEGORIES = {"Road", "Lighting", "Waste", "Sidewalk", "Other"}
 URGENT_BONUS = 10
 
 

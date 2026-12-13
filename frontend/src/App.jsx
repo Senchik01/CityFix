@@ -207,6 +207,20 @@ function App() {
     }
   };
 
+  const confirmExisting = async report => {
+    try {
+      if (!report.user_seen) {
+        await request(`/api/issues/${report.id}/confirmations/seen`, jsonOptions('PUT', {voter_id: voterId}));
+      }
+      setAdding(false);
+      const reportList = await refresh();
+      const issue = reportList.find(item => item.id === report.id);
+      if (issue) selectIssue(issue);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
+
   const toggleConfirmation = async (issue, kind) => {
     const active = issue[`user_${kind}`];
     const endpoint = `/api/issues/${issue.id}/confirmations/${kind}`;
@@ -484,7 +498,8 @@ function App() {
         onStatus={updateStatus} onUrgency={updateUrgency} onDelete={deleteIssue} onLink={linkDuplicates} onUnlink={unlinkDuplicates}
         onAddComment={addComment} onDeleteComment={deleteComment} onUploadPhoto={uploadResolutionPhoto}
       />}
-      {adding && <ReportForm onClose={() => setAdding(false)} onSubmit={submitReport}/>}
+      {adding && <ReportForm voterId={voterId} onClose={() => setAdding(false)} onSubmit={submitReport}
+        onConfirmExisting={confirmExisting}/>}
       {loginOpen && <LoginDialog error={error} onClose={() => setLoginOpen(false)} onLogin={login}/>}
     </div>
   );

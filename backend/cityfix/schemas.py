@@ -23,6 +23,16 @@ class SuggestIn(BaseModel):
     description: str = Field(default="", max_length=2000)
 
 
+class SimilarIn(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    category: str
+    title: str = Field(default="", max_length=100)
+    description: str = Field(default="", max_length=2000)
+    voter_id: str | None = Field(default=None, min_length=16, max_length=80)
+    radius: int = Field(default=150, ge=10, le=500)
+
+
 class UrgencyUpdate(BaseModel):
     urgent: bool
 

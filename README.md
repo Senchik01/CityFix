@@ -2,7 +2,7 @@
 
 A classroom-only civic reporting prototype for a team of 4. Users can see demo issue pins on a map of Almaty, submit new problems (with optional photos), browse/filter reports, view a category dashboard, and change simulated statuses. **This is not connected to municipal agencies and does not submit official complaints.**
 
-Community members can confirm “I see this too” or “This seems fixed,” follow reports, and post short updates. Admins can link same-category duplicates so status progress is shared, moderate comments, and review an explainable priority queue. The map supports optional geolocation and distance filtering; the dashboard includes weekly category and status trends. While a report is being written, a small text classifier suggests its category and flags likely urgent reports, which are raised in the review queue. All participation signals and statuses are for classroom demonstration only.
+Community members can confirm “I see this too” or “This seems fixed,” follow reports, and post short updates. Admins can link same-category duplicates so status progress is shared, moderate comments, and review an explainable priority queue. The map supports optional geolocation and distance filtering; the dashboard includes weekly category and status trends. While a report is being written, a small text classifier suggests its category and flags likely urgent reports, which are raised in the review queue. Before submitting, the form also lists open reports nearby that likely describe the same problem, so residents can confirm an existing report instead of filing a duplicate. All participation signals and statuses are for classroom demonstration only.
 
 ## Tech stack
 
@@ -23,6 +23,7 @@ backend/
     community.py          follows, updates, comments, duplicates, and trends API
     schemas.py            request payload validation
     security.py           demo admin-token validation
+    similar.py            nearby open reports that likely describe the same problem
     uploads.py            photo and map-shape validation
     ml/
       dataset.csv         labeled RU/KZ/EN report texts (category, urgent)
@@ -31,6 +32,7 @@ backend/
       routes.py           suggestion endpoint and admin urgency override
   test_api.py             API and workflow tests
   test_ml.py              model quality gates, regression and robustness tests
+  test_similar.py         similar-report search: distance boundaries, categories, ranking
 frontend/src/
   App.jsx                 application state and page composition
   components/             map, filters, report form/details, lists, and trends
@@ -86,7 +88,7 @@ The SQLite database is auto-created and seeded with 3 sample issues on first run
 ## Demo flow
 
 1. Open Map and inspect pins with different statuses.
-2. Click **Report an issue**. Enter title and description (for example “Оборваны провода, рядом играют дети”) and watch the category suggestion and urgency hint appear; pick a category, click on the location picker map and optionally choose a photo.
+2. Click **Report an issue**. Enter title and description (for example “Оборваны провода, рядом играют дети”) and watch the category suggestion and urgency hint appear; place the pin next to an existing report to see **Someone may have reported this already** and try **Same problem — confirm**; pick a category, click on the location picker map and optionally choose a photo.
 3. Click **Submit report**. See it on the map.
 4. Open a report to confirm it, follow it, or add a community update; visit **Following** to see followed reports and their status/comment feed.
 5. Use **Use my location** to center the map and enable distance filtering (location stays in the browser).
@@ -108,6 +110,7 @@ The SQLite database is auto-created and seeded with 3 sample issues on first run
 - Admin `GET /api/admin/analytics/trends?weeks=12`
 - `POST /api/ml/suggest` (JSON `{ "title": "...", "description": "..." }`; returns category and urgency suggestion)
 - `PATCH /api/issues/{id}/urgency` (admin; JSON `{ "urgent": true }`)
+- `POST /api/issues/similar` (JSON `{ "latitude", "longitude", "category", "title", "description", "voter_id"?, "radius"? }`; up to 5 open reports within `radius` metres, default 150)
 - `GET /api/issues/{id}/history`
 - `GET /api/admin/review-queue` (admin)
 - `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`
@@ -140,6 +143,13 @@ The SQLite database is auto-created and seeded with 3 sample issues on first run
 - **Metrics.** From `backend`: `python -m cityfix.ml.evaluate` prints a classification report, confusion matrix, 5-fold cross-validation, and the misclassified hold-out examples. Current values: category accuracy ≈ 0.79 hold-out / 0.81 cross-validated; urgency recall ≈ 0.52 for the model alone and ≈ 0.90 for model + hazard words (the hazard list was written with the whole dataset in view, so that figure is optimistic).
 - **Limits.** The dataset is small and synthetic; treat suggestions as a classroom demo, not a reliable triage system. Without scikit-learn installed the app runs normally, just without suggestions.
 
+## Similar reports nearby
+
+- **Where:** open reports (not Resolved) within 150 m, measured to the area a report covers: to a circle's edge and to the closest segment of a line, not just to the pin.
+- **Which:** reports of the selected category; a report from another category only if its text is similar (character n-gram cosine ≥ 0.45) **and** the category model puts both texts in the same topic. Similarity alone is not enough: it measures shared letters, so "Яма у подъезда" and "Мусор у подъезда" look alike because of the place words.
+- **Order:** 60% closeness + 40% text similarity, at most 5 results. Without scikit-learn the list is ordered by distance and only same-category reports are shown.
+- Confirming from the list adds an "I see this too" and opens that report; submitting a new report is never blocked.
+
 ## Tests
 
 From `backend`, with virtual environment active:
@@ -148,4 +158,4 @@ From `backend`, with virtual environment active:
 pytest -q
 ```
 
-`test_ml.py` checks quality gates on held-out data (category accuracy ≥ 0.75, urgency recall ≥ 0.80), fixed examples in all three languages, robustness to case, whitespace and typos, and that the app keeps working without the model.
+`test_ml.py` checks quality gates on held-out data (category accuracy ≥ 0.75, urgency recall ≥ 0.80), fixed examples in all three languages, robustness to case, whitespace and typos, and that the app keeps working without the model. `test_similar.py` covers the 150 m boundary (149 m found, 151 m not) for points, circles and lines, open vs resolved statuses, cross-category matching, ranking, the 5-result limit and input validation.
