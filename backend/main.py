@@ -9,14 +9,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from cityfix.community import router as community_router
 from cityfix.database import UPLOADS, connect, init_db
-from cityfix.domain import as_issue, issue_payloads, linked_issue_ids, nearby_groups, valid_voter_id
+from cityfix.domain import CATEGORIES, as_issue, issue_payloads, linked_issue_ids, nearby_groups, valid_voter_id
 from cityfix.ml import classifier
 from cityfix.ml.routes import router as ml_router
 from cityfix.schemas import ConfirmationIn, LoginIn, StatusUpdate
 from cityfix.security import admin_tokens, require_admin
+from cityfix.similar import router as similar_router
 from cityfix.uploads import parse_shape, save_image
 
-CATEGORIES = {"Road", "Lighting", "Waste", "Sidewalk", "Other"}
 STATUSES = {"New", "Under Review", "In Progress", "Resolved"}
 
 ADMIN_PASSWORD = os.environ.get("CITYFIX_ADMIN_PASSWORD")
@@ -40,6 +40,7 @@ app.add_middleware(
 app.mount("/uploads", StaticFiles(directory=UPLOADS), name="uploads")
 app.include_router(community_router)
 app.include_router(ml_router)
+app.include_router(similar_router)
 
 
 @app.post("/api/auth/login")
